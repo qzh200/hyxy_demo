@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.AssetInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.AssetInfo">
+        <id property="id" column="id"/>
+        <result property="assetName" column="asset_name"/>
+        <result property="assetNo" column="asset_no"/>
+        <result property="assetTypeId" column="asset_type_id"/>
+        <result property="assetStatusId" column="asset_status_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="price" column="price"/>
+        <result property="buyTime" column="buy_time"/>
+        <result property="remark" column="remark"/>
+        <result property="insertTime" column="insert_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,asset_name,asset_no,asset_type_id,asset_status_id,dept_id,
+        price,buy_time,remark,insert_time
+    </sql>
+    <select id="selectJoin" resultType="com.hyxy.portalssm.entity.AssetInfo" parameterType="java.util.Map">
+        SELECT t_asset_info.id,
+        t_asset_info.asset_name,
+        t_asset_info.asset_no,
+        t_asset_info.asset_type_id,
+        t_asset_info.asset_status_id,
+        t_asset_info.dept_id,
+        t_asset_info.price,
+        t_asset_info.buy_time,
+        t_asset_info.remark,
+        t_asset_info.insert_time,
+        t_asset_type.asset_type_name,
+        t_asset_status.asset_status_name,
+        t_dept.name deptName
+        FROM t_asset_info
+        INNER JOIN
+        t_asset_status
+        ON
+        t_asset_info.asset_status_id = t_asset_status.id
+        INNER JOIN
+        t_asset_type
+        ON
+        t_asset_info.asset_type_id = t_asset_type.id
+        INNER JOIN
+        t_dept
+        ON
+        t_asset_info.dept_id = t_dept.id
+        <where>
+            <if test="assetName != null and assetName != ''">
+                AND t_asset_info.asset_name LIKE CONCAT('%', #{assetName}, '%')
+            </if>
+            <if test="assetNo != null and assetNo != ''">
+                AND t_asset_info.asset_no LIKE CONCAT('%', #{assetNo}, '%')
+            </if>
+            <if test="assetTypeId != null and assetTypeId != -1">
+                AND t_asset_info.asset_type_id = #{assetTypeId}
+            </if>
+            <if test="assetStatusId != null and assetStatusId != -1">
+                AND t_asset_info.asset_status_id = #{assetStatusId}
+            </if>
+        </where>
+
+        <if test="sortField != null and sortField != ''">
+            ORDER BY
+            <choose>
+                <when test="sortField == 'id'">
+                    t_asset_info.id
+                </when>
+                <when test="sortField == 'buyTime'">
+                    t_asset_info.buy_time
+                </when>
+                <otherwise>
+                    t_asset_info.id
+                </otherwise>
+            </choose>
+
+            <choose>
+                <when test="sortType == 'desc'">
+                    DESC
+                </when>
+                <otherwise>
+                    ASC
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+    <select id="getJoinInfo" resultType="com.hyxy.portalssm.entity.AssetInfo" parameterType="long">
+        SELECT t_asset_info.id,
+               t_asset_info.asset_name,
+               t_asset_info.asset_no,
+               t_asset_info.asset_type_id,
+               t_asset_info.asset_status_id,
+               t_asset_info.dept_id,
+               t_asset_info.price,
+               t_asset_info.buy_time,
+               t_asset_info.remark,
+               t_asset_info.insert_time,
+               t_asset_type.asset_type_name,
+               t_asset_status.asset_status_name,
+               t_dept.name deptName
+        FROM t_asset_info
+                 INNER JOIN
+             t_asset_status
+             ON
+                 t_asset_info.asset_status_id = t_asset_status.id
+                 INNER JOIN
+             t_asset_type
+             ON
+                 t_asset_info.asset_type_id = t_asset_type.id
+                 INNER JOIN
+             t_dept
+             ON
+                 t_asset_info.dept_id = t_dept.id
+        WHERE t_asset_info.id = #{id}
+    </select>
+</mapper>

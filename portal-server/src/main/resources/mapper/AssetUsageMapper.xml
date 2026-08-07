@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.AssetUsageMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.AssetUsage">
+        <id property="id" column="id"/>
+        <result property="assetId" column="asset_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="purpose" column="purpose"/>
+        <result property="remark" column="remark"/>
+        <result property="insertTime" column="insert_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,asset_id,user_id,dept_id,start_time,end_time,
+        purpose,remark,insert_time
+    </sql>
+    <select id="selectJoinInfo" resultType="com.hyxy.portalssm.entity.AssetUsage" parameterType="java.util.Map">
+        select t_asset_usage.id,
+        t_asset_info.id as assetId,
+        t_user.id as userId,
+        t_dept.id as deptId,
+        t_asset_usage.start_time as startTime,
+        t_asset_usage.end_time as endTime,
+        t_asset_usage.purpose as purpose,
+        t_asset_usage.remark as remark,
+        t_asset_usage.insert_time as insertTime,
+        t_asset_info.asset_no as assetNo,
+        t_asset_info.asset_name as assetName,
+        t_user.username as userName,
+        t_dept.name as deptName
+        from t_asset_usage
+        left join t_asset_info on t_asset_usage.asset_id = t_asset_info.id
+        left join t_user on t_asset_usage.user_id = t_user.id
+        left join t_dept on t_asset_usage.dept_id = t_dept.id
+        <where>
+            <if test="assetName != null and assetName != ''">
+                and t_asset_info.asset_name like CONCAT('%', #{assetName}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                and t_user.username like CONCAT('%', #{userName}, '%')
+            </if>
+            <if test="assetId != -1">
+                and t_asset_usage.asset_id = #{assetId}
+            </if>
+        </where>
+        <if test="sortField != null and sortField != ''">
+            order by
+            <choose>
+                <when test="sortField == 'id'">
+                    t_asset_usage.id
+                </when>
+                <when test="sortField == 'startTime'">
+                    t_asset_usage.start_time
+                </when>
+                <otherwise>
+                    t_asset_usage.id
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="sortType == 'asc'">
+                    asc
+                </when>
+                <otherwise>
+                    desc
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+</mapper>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.OrderMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.Order">
+        <id property="id" column="id"/>
+        <result property="equipmentId" column="equipment_id"/>
+        <result property="publicUserId" column="public_user_id"/>
+        <result property="targetUserId" column="target_user_id"/>
+        <result property="orderStatusId" column="order_status_id"/>
+        <result property="insertTime" column="insert_time"/>
+        <result property="description" column="description"/>
+        <result property="reason" column="reason"/>
+        <result property="problemTime" column="problem_time"/>
+        <result property="handleTime" column="handle_time"/>
+        <result property="handleResult" column="handle_result"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,equipment_id,public_user_id,target_user_id,order_status_id,insert_time,
+        description,reason,problem_time,handle_time,handle_result,
+        remark
+    </sql>
+    <select id="getTodoListForPage" resultType="com.hyxy.portalssm.entity.Order" parameterType="java.util.Map">
+        select t_order.id as id,
+        t_order.equipment_id as equipmentId,
+        t_order.public_user_id as publicUserId,
+        t_order.target_user_id as targetUserId,
+        t_order.order_status_id as orderStatusId,
+        t_order.insert_time as insertTime,
+        t_order.description as description,
+        t_order.reason as reason,
+        t_order.problem_time as problemTime,
+        t_order.handle_time as handleTime,
+        t_order.handle_result as handleResult,
+        t_order.remark as remark,
+        t_equipment.name as equipmentName,
+        t_public_user.username as publicUsername,
+        t_target_user.username as targetUsername,
+        t_order_status.status_name as orderStatusName
+        from t_order
+        left join t_order_status on t_order.order_status_id = t_order_status.id
+        left join t_equipment on t_order.equipment_id = t_equipment.id
+        left join t_user as t_public_user on t_order.public_user_id = t_public_user.id
+        left join t_user as t_target_user on t_order.target_user_id = t_target_user.id
+        <where>
+            <if test="orderStatusId != null and orderStatusId != -1">
+                and t_order.order_status_id = #{orderStatusId}
+            </if>
+        </where>
+        <if test="sortField != null and sortField != ''">
+            order by
+            <choose>
+                <when test="sortField == 'id'">
+                    t_order.id
+                </when>
+                <otherwise>
+                    t_order.id
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="sortType == 'asc'">
+                    asc
+                </when>
+                <otherwise>
+                    desc
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+</mapper>

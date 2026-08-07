@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.RoomWarnMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.RoomWarn">
+        <id property="id" column="id"/>
+        <result property="maxDisk" column="max_disk"/>
+        <result property="maxTemperature" column="max_temperature"/>
+        <result property="maxRequest" column="max_request"/>
+        <result property="maxCpuUse" column="max_cpu_use"/>
+        <result property="roomId" column="room_id"/>
+        <result property="lowPower" column="low_power"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,max_disk,max_temperature,max_request,max_cpu_use,room_id,
+        low_power
+    </sql>
+    <select id="selectWithname" resultType="com.hyxy.portalssm.entity.RoomWarn" parameterType="java.util.Map">
+        select t_room_warn.id as id,
+        t_room_warn.max_disk as maxDisk,
+        t_room_warn.max_temperature as maxTemperature,
+        t_room_warn.max_request as maxRequest,
+        t_room_warn.max_cpu_use as maxCpuUse,
+        t_room_warn.room_id as roomId,
+        t_room_warn.low_power as lowPower,
+        t_room.name as name
+        from t_room_warn
+        left join t_room on t_room_warn.room_id = t_room.id
+        <if test="sortField != null and sortField != ''">
+            order by ${sortField}
+            <choose>
+                <when test="sortType == 'desc'">
+                    DESC
+                </when>
+                <otherwise>
+                    ASC
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+</mapper>
