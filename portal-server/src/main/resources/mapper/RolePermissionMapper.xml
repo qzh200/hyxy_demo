@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.RolePermissionMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.RolePermission">
+        <id property="id" column="id"/>
+        <result property="roleId" column="role_id"/>
+        <result property="permissionId" column="permission_id"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,role_id,permission_id
+    </sql>
+    <delete id="deleteByUserId" parameterType="long">
+        delete
+        from t_role_permission
+        where t_role_permission.role_id = #{roleId}
+    </delete>
+    <select id="selectByUserId" resultType="com.hyxy.portalssm.entity.RolePermission" parameterType="long">
+        select t_role_permission.role_id       as roleId,
+               t_role_permission.permission_id as permissionId
+        from t_role_permission
+        where t_role_permission.role_id = #{userId}
+    </select>
+</mapper>

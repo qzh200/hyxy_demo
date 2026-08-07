@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.UserMapper">
+    <!-- 用户管理相关自定义 SQL 由学生自行补充 -->
+    <select id="selectJoin" resultType="com.hyxy.portalssm.entity.User" parameterType="long">
+        select t_user.id          as id,
+               t_user.username    as username,
+               t_user.role_id     as roleId,
+               t_role.role_name   as roleName,
+               t_user.nickname    as nickname,
+               t_user.email       as email,
+               t_user.phone       as phone,
+               t_user.freeze      as freeze,
+               t_user.dept_id     as deptId,
+               t_dept.name        as deptName,
+               t_user.remark      as remark,
+               t_user.insert_time as insertTime
+        from t_user
+                 left join t_role on t_user.role_id = t_role.id
+                 left join t_dept on t_user.dept_id = t_dept.id
+        where t_user.id = #{id}
+    </select>
+    <select id="getListForPage" resultType="com.hyxy.portalssm.entity.User" parameterType="java.util.Map">
+        select t_user.id as id,
+        t_user.username as username,
+        t_user.role_id as roleId,
+        t_role.role_name as roleName,
+        t_user.nickname as nickname,
+        t_user.email as email,
+        t_user.phone as phone,
+        t_user.freeze as freeze,
+        t_user.dept_id as deptId,
+        t_dept.name as deptName,
+        t_user.remark as remark,
+        t_user.insert_time as insertTime
+        from t_user
+        left join t_role on t_user.role_id = t_role.id
+        left join t_dept on t_user.dept_id = t_dept.id
+        <where>
+            <if test="username != null and username != ''">
+                and t_user.username like concat('%', #{username}, '%')
+            </if>
+        </where>
+        <if test="sortField != null and sortField != ''">
+            order by
+            <choose>
+                <when test="sortField == 'username'">
+                    t_user.username
+                </when>
+                <when test="sortField == 'id'">
+                    t_user.id
+                </when>
+                <otherwise>
+                    t_user.id
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="sortOrder == 'asc'">
+                    asc
+                </when>
+                <otherwise>
+                    desc
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+</mapper>

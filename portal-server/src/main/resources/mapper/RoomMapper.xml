@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.RoomMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.Room">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="status" column="status"/>
+        <result property="areaId" column="area_id"/>
+        <result property="insertTime" column="insert_time"/>
+        <result property="remark" column="remark"/>
+        <result property="userId" column="user_id"/>
+        <result property="phone" column="phone"/>
+        <result property="size" column="size"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,status,area_id,insert_time,remark,
+        user_id,phone,size
+    </sql>
+    <select id="selectListForPage" resultType="com.hyxy.portalssm.entity.Room" parameterType="java.util.Map">
+        select t_room.id as id,
+        t_room.name as name,
+        t_room.status as status,
+        t_room.area_id as areaId,
+        t_room.insert_time as insertTime,
+        t_room.remark as remark,
+        t_room.user_id as userId,
+        t_room.phone as phone,
+        t_room.size as size,
+        t_room_area.area_name as areaName,
+        t_user.username as username
+        from t_room
+        left join t_room_area on t_room.area_id = t_room_area.id
+        left join t_user on t_room.user_id = t_user.id
+        <where>
+            <if test="name != null and name != ''">
+                and t_room.name like concat('%', #{name}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                and t_room.phone = #{phone}
+            </if>
+            <if test="areaId != null and areaId != -1">
+                and t_room.area_id = #{areaId}
+            </if>
+        </where>
+        <if test="sortField != null and sortField != ''">
+            ORDER BY
+            <choose>
+                <when test="sortField == 'id'">
+                    t_room.id
+                </when>
+                <otherwise>
+                    t_room.id
+                </otherwise>
+            </choose>
+
+            <choose>
+                <when test="sortType == 'desc'">
+                    DESC
+                </when>
+                <otherwise>
+                    ASC
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+</mapper>

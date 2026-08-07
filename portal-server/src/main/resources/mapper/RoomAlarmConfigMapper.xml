@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.RoomAlarmConfigMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.RoomAlarmConfig">
+        <id property="id" column="id"/>
+        <result property="enabled" column="enabled"/>
+        <result property="intervalSeconds" column="interval_seconds"/>
+        <result property="consecutiveCount" column="consecutive_count"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,enabled,interval_seconds,consecutive_count,update_time
+    </sql>
+</mapper>

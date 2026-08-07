@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.RoomAlarmRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.RoomAlarmRecord">
+        <id property="id" column="id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="roomName" column="room_name"/>
+        <result property="areaName" column="area_name"/>
+        <result property="warnParam" column="warn_param"/>
+        <result property="exceedValue" column="exceed_value"/>
+        <result property="thresholdValue" column="threshold_value"/>
+        <result property="phone" column="phone"/>
+        <result property="voiceContent" column="voice_content"/>
+        <result property="callStatus" column="call_status"/>
+        <result property="callId" column="call_id"/>
+        <result property="callMsg" column="call_msg"/>
+        <result property="callTime" column="call_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,room_id,room_name,area_name,warn_param,exceed_value,
+        threshold_value,phone,voice_content,call_status,call_id,
+        call_msg,call_time
+    </sql>
+    <select id="selectListForPage" resultType="com.hyxy.portalssm.entity.RoomAlarmRecord" parameterType="java.util.Map">
+        select t_room_alarm_record.id as id,
+        t_room_alarm_record.room_id as roomId,
+        t_room_alarm_record.room_name as roomName,
+        t_room_alarm_record.area_name as areaName,
+        t_room_alarm_record.warn_param as warnParam,
+        t_room_alarm_record.exceed_value as exceedValue,
+        t_room_alarm_record.threshold_value as thresholdValue,
+        t_room_alarm_record.phone as phone,
+        t_room_alarm_record.voice_content as voiceContent,
+        t_room_alarm_record.call_status as callStatus,
+        t_room_alarm_record.call_id as callId,
+        t_room_alarm_record.call_msg as callMsg,
+        t_room_alarm_record.call_time as callTime
+        from t_room_alarm_record
+        <where>
+            <if test="roomName != null and roomName != ''">
+                and room_name = #{roomName}
+            </if>
+            <if test="warnParam != null and warnParam != ''">
+                and warn_param = #{warnParam}
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone = #{phone}
+            </if>
+            <if test="callStatus != null and callStatus != -1">
+                and call_status = #{callStatus}
+            </if>
+            <if test="beginTime != null and beginTime != ''">
+                and begin_time = #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                and end_time = #{endTime}
+            </if>
+        </where>
+        <if test="sortField != null and sortField != ''">
+            order by
+            <choose>
+                <when test="sortField == 'id'">
+                    t_room_alarm_record.id
+                </when>
+                <when test="sortField == 'callTime'">
+                    t_room_alarm_record.call_time
+                </when>
+                <otherwise>
+                    t_room_alarm_record.id
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="sortType == 'desc'">
+                    DESC
+                </when>
+                <otherwise>
+                    ASC
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+</mapper>

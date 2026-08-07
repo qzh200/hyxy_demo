@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.MenuMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.Menu">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="icon" column="icon"/>
+        <result property="url" column="url"/>
+        <result property="pid" column="pid"/>
+        <result property="remark" column="remark"/>
+        <result property="level" column="level"/>
+        <result property="isLink" column="is_link"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,icon,url,pid,remark,
+        level,is_link
+    </sql>
+    <select id="selectMenuByRoleId" resultType="com.hyxy.portalssm.entity.Menu">
+        select tm.id,
+               tm.name,
+               tm.icon,
+               tm.url,
+               tm.pid,
+               tm.remark,
+               tm.level,
+               tm.is_link
+        from t_menu tm
+                 left join t_menu_role tmr on tm.id = tmr.menu_id
+        where tmr.role_id = #{roleId}
+    </select>
+</mapper>

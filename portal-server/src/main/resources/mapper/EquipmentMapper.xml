@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyxy.portalssm.mapper.EquipmentMapper">
+
+    <resultMap id="BaseResultMap" type="com.hyxy.portalssm.entity.Equipment">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="brandId" column="brand_id"/>
+        <result property="equipmentNo" column="equipment_no"/>
+        <result property="remark" column="remark"/>
+        <result property="insertTime" column="insert_time"/>
+        <result property="description" column="description"/>
+        <result property="statusId" column="status_id"/>
+        <result property="img" column="img"/>
+        <result property="roomId" column="room_id"/>
+        <result property="factory" column="factory"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,brand_id,equipment_no,remark,insert_time,
+        description,status_id,img,room_id,factory
+    </sql>
+    <select id="selectListForPage" resultType="com.hyxy.portalssm.entity.Equipment" parameterType="java.util.Map">
+        select t_equipment.id as id,
+        t_equipment.name as name,
+        t_equipment.brand_id as brandId,
+        t_equipment.equipment_no as equipmentNo,
+        t_equipment.remark as remark,
+        t_equipment.insert_time as insertTime,
+        t_equipment.description as description,
+        t_equipment.status_id as statusId,
+        t_equipment.img as img,
+        t_equipment.room_id as roomId,
+        t_equipment.factory as factory,
+        t_equipment_brand.brand_name as brandName,
+        t_equipment_status.status_name as statusName,
+        t_room.name as roomName
+        from t_equipment
+        left join t_equipment_brand on t_equipment.brand_id = t_equipment_brand.id
+        left join t_room on t_equipment.room_id = t_room.id
+        left join t_equipment_status on t_equipment.status_id = t_equipment_status.id
+        <where>
+            <if test="name != null and name != ''">
+                and t_equipment.name like concat('%', #{name}, '%')
+            </if>
+            <if test="brandId != null and brandId != -1">
+                and t_equipment.brand_id = #{brandId}
+            </if>
+
+            <if test="statusId != null and statusId != -1">
+                and t_equipment.status_id = #{statusId}
+            </if>
+            <if test="roomId != null and roomId != -1 ">
+                and t_equipment.room_id = #{roomId}
+            </if>
+        </where>
+        <if test="sortField != null and sortField != ''">
+            order by ${sortField}
+            <choose>
+                <when test="sortType == 'desc'">
+                    DESC
+                </when>
+                <otherwise>
+                    ASC
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+</mapper>

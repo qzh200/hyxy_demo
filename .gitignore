@@ -1,0 +1,7 @@
+target/
+.idea/
+.mvn
+dist/
+node_modules/
+package-lock.json
+portal-server/public/
