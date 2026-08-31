@@ -1,18 +1,15 @@
 package com.hyxy.portalssm.controller;
 
-import com.hyxy.portalssm.service.EquipmentService;
 import com.hyxy.portalssm.util.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.UUID;
 
@@ -21,8 +18,8 @@ import java.util.UUID;
 @RequestMapping("/file")
 @RequiredArgsConstructor
 public class FileController {
-    private static final Path UPLOAD_DIR = Paths.get("D:\\华育兴业\\开发版\\portal-server\\public");
-    private EquipmentService equipmentService;
+    @Value("${app.upload-dir}")
+    private String uploadDir;
 
     @Operation(summary = "上传文件")
     @PostMapping("/upload")
@@ -32,22 +29,24 @@ public class FileController {
             return Result.fail("上传文件不能为空");
         }
         String originalName = file.getOriginalFilename();
-        String safeName = originalName == null
-                ? UUID.randomUUID().toString()
-                : Paths.get(originalName).getFileName().toString();
+        if (originalName.lastIndexOf(".") == -1) {
+            return Result.fail("文件格式不正确");
+        }
+        String hzm = originalName.substring(originalName.lastIndexOf("."));
+        String newFileName = UUID.randomUUID() + hzm;
         try {
-            Files.createDirectories(UPLOAD_DIR);
-            Path target = UPLOAD_DIR.resolve(safeName).normalize();
-            if (!target.startsWith(UPLOAD_DIR)) {
-                return Result.fail("文件名不合法");
+            File saveFile = new File(uploadDir, newFileName);
+            if (!saveFile.getParentFile().exists()) {
+                saveFile.getParentFile().mkdirs();
             }
-            file.transferTo(target);
+            file.transferTo(saveFile);
         } catch (IOException e) {
-            return Result.fail(e.getMessage());
+            e.printStackTrace();
+            return Result.fail("上传失败");
         }
         HashMap<String, String> map = new HashMap<>();
         map.put("name", file.getOriginalFilename());
-        map.put("url", "http://localhost:8080/public/" + file.getOriginalFilename());
+        map.put("url", "http://localhost:8080/public/" + newFileName);
 
         return Result.ok(map, "上传成功");
     }
@@ -56,7 +55,13 @@ public class FileController {
     @PostMapping("/delete")
     public Result delete(@RequestParam String url) {
         //todo: 删除文件
-        File file = new File(url);
+        int index=url.lastIndexOf("/");
+        String fileName=url;
+        if(index!=-1)
+        {
+            fileName=url.substring(index+1);
+        }
+        File file = new File(uploadDir,fileName);
         if (file.exists()) {
             file.delete();
         }

@@ -59,3 +59,16 @@ knife4j:
   enable: true
   setting:
     language: zh_cn
+# 阿里云语音通知（SingleCallByTts）
+# enabled=false 时仅写告警记录并模拟拨打，便于本地联调
+aliyun:
+  voice:
+    enabled: false
+    access-key-id: your-access-key-id
+    access-key-secret: your-access-key-secret
+    endpoint: dyvmsapi.aliyuncs.com
+    tts-code: TTS_xxxxxxxx
+    called-show-number:
+    # content: 模板变量为 content（推荐，播报完整自定义文字）
+    # multi: 模板变量为 area/room/param/value
+    tts-param-mode: content
