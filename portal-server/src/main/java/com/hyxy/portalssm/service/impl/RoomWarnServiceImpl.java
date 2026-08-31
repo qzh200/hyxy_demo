@@ -47,6 +47,14 @@ public class RoomWarnServiceImpl extends ServiceImpl<RoomWarnMapper, RoomWarn>
         roomWarnMapper.delete(queryWrapper);
     }
 
+    @Override
+    public RoomWarn getByRoomId(long roomId) {
+        LambdaQueryWrapper<RoomWarn> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(RoomWarn::getRoomId, roomId)
+                .last("LIMIT 1");
+        return roomWarnMapper.selectOne(queryWrapper);
+    }
+
 }
 
 

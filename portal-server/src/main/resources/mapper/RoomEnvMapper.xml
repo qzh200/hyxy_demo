@@ -63,4 +63,23 @@
             </choose>
         </if>
     </select>
+    <select id ="selectGroupByRoom" resultType="com.hyxy.portalssm.entity.RoomEnv">
+        select e.id,
+               e.room_id,
+               e.temperature,
+               e.power,
+               e.disk_use,
+               e.request_count,
+               e.cpu_use,
+               e.collect_time,
+               om.name as room_name,
+               om.phone,
+               area.area_name
+        from t_room_env e
+                 inner join(select room_id, max(collect_time) max_time from t_room_env group by room_id) m
+                           on e.room_id = m.room_id and e.collect_time = m.max_time
+                 left outer join t_room om
+                                 on e.room_id = om.id
+                 left outer join t_room_area area on area.id = om.area_id
+    </select>
 </mapper>

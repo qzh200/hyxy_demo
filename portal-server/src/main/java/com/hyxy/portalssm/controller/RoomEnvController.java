@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.HashMap;
 
 @Tag(name = " 机房环境数据")
@@ -29,6 +30,7 @@ public class RoomEnvController {
         else if (roomEnv.getId() != null)
             return Result.fail("环境数据ID必须为空");
         else {
+            roomEnv.setCollectTime(new Date());
             roomEnvService.save(roomEnv);
             return Result.ok("环境数据添加成功");
         }

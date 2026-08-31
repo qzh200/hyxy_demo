@@ -5,3 +5,5 @@ dist/
 node_modules/
 package-lock.json
 portal-server/public/
+# Added by code-review-graph
+.code-review-graph/

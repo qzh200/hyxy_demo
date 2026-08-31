@@ -26,7 +26,7 @@ public class RoomWarnController {
     public Result edit(@RequestBody RoomWarn roomWarn) {
         if (roomWarn == null)
             return Result.fail("请求体不能为空");
-        else if (roomWarnService.selectById(roomWarn.getId()) == null)
+        else if (roomWarnService.getById(roomWarn.getId()) == null)
             return Result.fail("告警配置不存在");
         else {
             roomWarnService.updateById(roomWarn);
@@ -50,11 +50,11 @@ public class RoomWarnController {
     public Result getRoomWarn(@PathVariable long roomId) {
         if (roomId < 0)
             return Result.fail("id不能小于0");
-        else if (roomWarnService.getById(roomId) == null)
+        else if (roomWarnService.getByRoomId(roomId) == null)
             return Result.fail("机房告警配置不存在");
         else {
             HashMap<String, Object> roomWarn = new HashMap<>();
-            roomWarn.put("roomWarn", roomWarnService.getById(roomId));
+            roomWarn.put("roomWarn", roomWarnService.getByRoomId(roomId));
             roomWarn.put("room", roomService.getById(roomId));
             return Result.ok(roomWarn, "查询成功");
         }

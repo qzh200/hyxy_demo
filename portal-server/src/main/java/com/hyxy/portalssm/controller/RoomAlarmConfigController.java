@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
 import java.util.HashMap;
 
 @Tag(name = "告警启动设置")
@@ -23,39 +22,32 @@ public class RoomAlarmConfigController {
     @PostMapping("/stop")
     @PreAuthorize("hasAuthority('permission:update')")
     public Result stopAlarm() {
-        RoomAlarmConfig roomAlarmConfig = roomAlarmConfigService.getOne(null);
-        roomAlarmConfig.setEnabled(0);
-        roomAlarmConfig.setUpdateTime(new Date());
-        roomAlarmConfigService.updateById(roomAlarmConfig);
-        HashMap<String, Object> map = new HashMap<>();
-        map.put("running", false);
-        map.put("config", roomAlarmConfig);
-        return Result.ok(map, "关闭成功");
+        roomAlarmConfigService.stop();
+        HashMap<String, Object> response = new HashMap<>();
+        response.put("running", false);
+        response.put("config", roomAlarmConfigService.getConfig());
+        return Result.ok(response, "关闭成功");
     }
 
     @Operation(summary = "启动自动监测")
     @PostMapping("/start")
     @PreAuthorize("hasAuthority('permission:update')")
     public Result startAlarm() {
-        RoomAlarmConfig roomAlarmConfig = roomAlarmConfigService.getOne(null);
-        roomAlarmConfig.setEnabled(1);
-        roomAlarmConfig.setUpdateTime(new Date());
-        roomAlarmConfigService.updateById(roomAlarmConfig);
-        HashMap<String, Object> map = new HashMap<>();
-        map.put("running", true);
-        map.put("config", roomAlarmConfig);
-        return Result.ok(map, "启动成功");
+        roomAlarmConfigService.start();
+        HashMap<String, Object> response = new HashMap<>();
+        response.put("running", true);
+        response.put("config", roomAlarmConfigService.getConfig());
+        return Result.ok(response, "启动成功");
     }
 
     @Operation(summary = "查询监测配置与运行状态")
     @GetMapping("/config")
     @PreAuthorize("hasAuthority('permission:query')")
     public Result getAlarmConfig() {
-        RoomAlarmConfig roomAlarmConfig = roomAlarmConfigService.getOne(null);
-        HashMap<String, Object> map = new HashMap<>();
-        map.put("running", roomAlarmConfig.getEnabled() == 1);
-        map.put("config", roomAlarmConfig);
-        return Result.ok(map, "查询成功");
+        HashMap<String, Object> response = new HashMap<>();
+        response.put("running", roomAlarmConfigService.getConfig().getEnabled() == 1);
+        response.put("config", roomAlarmConfigService.getConfig());
+        return Result.ok(response, "查询成功");
     }
 
     @Operation(summary = "保存监测参数")
@@ -65,13 +57,11 @@ public class RoomAlarmConfigController {
         if (roomAlarmConfig == null) {
             return Result.fail("请求体不能为空");
         } else {
-            roomAlarmConfig.setUpdateTime(new Date());
-            roomAlarmConfig.setId(1L);
-            roomAlarmConfigService.updateById(roomAlarmConfig);
-            HashMap<String, Object> map = new HashMap<>();
-            map.put("running", roomAlarmConfig.getEnabled() == 1);
-            map.put("config", roomAlarmConfig);
-            return Result.ok(map, "保存成功");
+            HashMap<String, Object> response = new HashMap<>();
+            response.put("running", roomAlarmConfigService.getConfig().getEnabled() == 1);
+            response.put("config", roomAlarmConfigService.getConfig());
+            roomAlarmConfigService.saveConfig(roomAlarmConfig);
+            return Result.ok(response, "保存成功");
         }
     }
 }

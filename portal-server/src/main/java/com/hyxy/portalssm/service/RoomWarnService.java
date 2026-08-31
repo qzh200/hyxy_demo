@@ -16,4 +16,6 @@ public interface RoomWarnService extends IService<RoomWarn> {
     RoomWarn selectById(Long id);
 
     void deleteByRoomId(long id);
+
+    RoomWarn getByRoomId(long roomId);
 }
