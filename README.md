@@ -113,3 +113,7 @@ npm run dev
 - **告警语音通知**：`application.yml` 中 `aliyun.voice.enabled` 默认为 `false`（模拟拨打，便于本地联调），开启前需配置阿里云 AccessKey、TTS 模板等。
 - **文件上传目录**：默认上传至 `portal-server/public/`，通过 `/public/**` 访问，可在 `application.yml` 的 `app.upload-dir` 修改。
 - **前端跳转地址**：登录失效时的跳转地址在 `application.yml` 的 `app.frontend-login-url` / `app.frontend-home-url` 中配置。
+
+## 许可证
+
+本项目采用 [MITNC-1.0 许可证](LICENSE)（MIT + NO CLAUDE）。Copyright © 2026 qzh200。
